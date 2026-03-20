@@ -3,14 +3,19 @@ import logo from "../../public/images/logoWhite.svg";
 import { Link } from "react-router-dom";
 import { mainAppBaseUrl } from "../Hooks/useHttp";
 
+const serviceLinks = [
+  { label: "Supply Chain Orchestration", path: "/supply-chain-orchestration" },
+  { label: "Compliance Management", path: "/compliance-management" },
+  { label: "Trade Enablement", path: "/trade-enablement" },
+  { label: "Aggregation Platform", path: "/aggregation-platform" },
+];
+
 const Header = () => {
-  const [isProductsOpen, setIsProductsOpen] = useState(false);
-  const [isResourcesOpen, setIsResourcesOpen] = useState(false);
+  const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const productsDropdownRef = useRef(null);
-  const resourcesDropdownRef = useRef(null);
+  const servicesDropdownRef = useRef(null);
   const mobileMenuRef = useRef(null);
   const mobileToggleRef = useRef(null);
 
@@ -21,42 +26,54 @@ const Header = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (mobileToggleRef.current && mobileToggleRef.current.contains(event.target)) return;
+      // Ignore clicks on the hamburger toggle
+      if (
+        mobileToggleRef.current &&
+        mobileToggleRef.current.contains(event.target)
+      )
+        return;
 
-      if (productsDropdownRef.current && !productsDropdownRef.current.contains(event.target)) {
-        if (!mobileMenuRef.current || !mobileMenuRef.current.contains(event.target)) {
-          setIsProductsOpen(false);
-        }
-      }
-      if (resourcesDropdownRef.current && !resourcesDropdownRef.current.contains(event.target)) {
-        if (!mobileMenuRef.current || !mobileMenuRef.current.contains(event.target)) {
-          setIsResourcesOpen(false);
-        }
-      }
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
-        setIsMobileMenuOpen(false);
-        setIsProductsOpen(false);
-        setIsResourcesOpen(false);
-      }
+      // If click is inside the desktop services dropdown, don't close anything
+      if (
+        servicesDropdownRef.current &&
+        servicesDropdownRef.current.contains(event.target)
+      )
+        return;
+
+      // If click is inside the mobile menu, don't close anything
+      if (
+        mobileMenuRef.current &&
+        mobileMenuRef.current.contains(event.target)
+      )
+        return;
+
+      // Click is outside everything — close all
+      setIsServicesOpen(false);
+      setIsMobileMenuOpen(false);
     };
 
-    if (isProductsOpen || isResourcesOpen || isMobileMenuOpen) {
+    if (isServicesOpen || isMobileMenuOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     } else {
       document.removeEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isProductsOpen, isResourcesOpen, isMobileMenuOpen]);
+  }, [isServicesOpen, isMobileMenuOpen]);
 
   const toggleMobileMenu = () => {
     const next = !isMobileMenuOpen;
     setIsMobileMenuOpen(next);
     if (!next) {
-      setIsProductsOpen(false);
-      setIsResourcesOpen(false);
+      setIsServicesOpen(false);
     }
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+    setIsServicesOpen(false);
   };
 
   // Hamburger / Close icon
@@ -90,7 +107,9 @@ const Header = () => {
       viewBox="0 0 24 24"
       stroke="currentColor"
       strokeWidth={2.5}
-      className={`ml-1 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`ml-1 transition-transform duration-200 ${
+        open ? "rotate-180" : ""
+      }`}
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
     </svg>
@@ -104,65 +123,65 @@ const Header = () => {
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
-
           {/* Logo */}
-          <a href="/home" className="flex-shrink-0">
+          <Link to="/home" className="flex-shrink-0">
             <img src={logo} alt="Logo" className="h-8 md:h-9 w-auto" />
-          </a>
+          </Link>
 
-          {/* Desktop Nav */}
+          {/* ── Desktop Nav ── */}
           <nav className="hidden md:flex items-center space-x-1">
+            <Link
+              to="/home"
+              className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+            >
+              Home
+            </Link>
 
-            {/* Products Dropdown */}
-            <div className="relative" ref={productsDropdownRef}>
-              <button
-                onClick={() => { setIsProductsOpen(!isProductsOpen); setIsResourcesOpen(false); }}
-                className="flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
-              >
-                Products <ChevronIcon open={isProductsOpen} />
-              </button>
-              {isProductsOpen && (
-                <ul className="absolute left-0 mt-2 w-52 bg-[#003854] border border-white/10 rounded-xl shadow-2xl py-2 z-50">
-                  {["Product A", "Product B", "Product C"].map((item) => (
-                    <li key={item}>
-                      <a href="#" className="block px-4 py-2.5 text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150">
-                        {item}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <Link
+              to="/about"
+              className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+            >
+              About
+            </Link>
 
-            {/* Resources Dropdown */}
-            <div className="relative" ref={resourcesDropdownRef}>
-              <button
-                onClick={() => { setIsResourcesOpen(!isResourcesOpen); setIsProductsOpen(false); }}
-                className="flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
-              >
-                Resources <ChevronIcon open={isResourcesOpen} />
-              </button>
-              {isResourcesOpen && (
-                <ul className="absolute left-0 mt-2 w-52 bg-[#003854] border border-white/10 rounded-xl shadow-2xl py-2 z-50">
-                  {["Resource X", "Resource Y"].map((item) => (
-                    <li key={item}>
-                      <a href="#" className="block px-4 py-2.5 text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150">
-                        {item}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <Link to="/track" className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200">
+            <Link
+              to="/track"
+              className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+            >
               Track
             </Link>
 
-            <Link to="/about" className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200">
-              About Us
-            </Link>
+            {/* Services Dropdown */}
+            <div className="relative" ref={servicesDropdownRef}>
+              <button
+                onClick={() => setIsServicesOpen(!isServicesOpen)}
+                className="flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200 cursor-pointer"
+              >
+                Services <ChevronIcon open={isServicesOpen} />
+              </button>
+              {isServicesOpen && (
+                <ul className="absolute left-0 mt-2 w-64 bg-[#003854] border border-white/10 rounded-xl shadow-2xl py-2 z-50">
+                  {serviceLinks.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        onClick={() => setIsServicesOpen(false)}
+                        className="block px-4 py-2.5 text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
+            <Link
+              to="/contact-us"
+              className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+            >
+              Contact Us
+            </Link>
           </nav>
 
           {/* Desktop Login Button */}
@@ -175,7 +194,7 @@ const Header = () => {
             </a>
           </div>
 
-          {/* Mobile: Login + Hamburger */}
+          {/* ── Mobile: Login + Hamburger ── */}
           <div className="md:hidden flex items-center gap-3">
             <a
               href={`${mainAppBaseUrl}/login`}
@@ -184,21 +203,19 @@ const Header = () => {
               Log in
             </a>
 
-            {/* Hamburger Toggle */}
             <button
               ref={mobileToggleRef}
               onClick={toggleMobileMenu}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors duration-200 focus:outline-none"
+              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors duration-200 focus:outline-none cursor-pointer"
               aria-label="Toggle menu"
             >
               <HamburgerIcon open={isMobileMenuOpen} />
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* ── Mobile Menu Drawer ── */}
       <div
         ref={mobileMenuRef}
         className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
@@ -206,58 +223,62 @@ const Header = () => {
         }`}
       >
         <div className="bg-[#003854] border-t border-white/10 px-4 py-4 space-y-1">
+          <Link
+            to="/home"
+            onClick={closeMobileMenu}
+            className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+          >
+            Home
+          </Link>
 
-          {/* Mobile Products */}
-          <div>
-            <button
-              onClick={() => { setIsProductsOpen(!isProductsOpen); setIsResourcesOpen(false); }}
-              className="w-full flex justify-between items-center py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
-            >
-              Products <ChevronIcon open={isProductsOpen} />
-            </button>
-            {isProductsOpen && (
-              <ul className="mt-1 ml-3 border-l border-white/20 pl-3 space-y-1">
-                {["Product A", "Product B", "Product C"].map((item) => (
-                  <li key={item}>
-                    <a href="#" className="block py-2 px-3 text-sm text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors duration-150">
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <Link
+            to="/about"
+            onClick={closeMobileMenu}
+            className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+          >
+            About
+          </Link>
 
-          {/* Mobile Resources */}
-          <div>
-            <button
-              onClick={() => { setIsResourcesOpen(!isResourcesOpen); setIsProductsOpen(false); }}
-              className="w-full flex justify-between items-center py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
-            >
-              Resources <ChevronIcon open={isResourcesOpen} />
-            </button>
-            {isResourcesOpen && (
-              <ul className="mt-1 ml-3 border-l border-white/20 pl-3 space-y-1">
-                {["Resource X", "Resource Y"].map((item) => (
-                  <li key={item}>
-                    <a href="#" className="block py-2 px-3 text-sm text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors duration-150">
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Mobile Track */}
-          <a href="#" className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200">
+          <Link
+            to="/track"
+            onClick={closeMobileMenu}
+            className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+          >
             Track
-          </a>
+          </Link>
 
-          {/* Mobile About Us */}
-          <a href="#" className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200">
-            About Us
-          </a>
+          {/* Mobile Services Dropdown */}
+          <div>
+            <button
+              onClick={() => setIsServicesOpen(!isServicesOpen)}
+              className="w-full flex justify-between items-center py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200 cursor-pointer"
+            >
+              Services <ChevronIcon open={isServicesOpen} />
+            </button>
+            {isServicesOpen && (
+              <ul className="mt-1 ml-3 border-l border-white/20 pl-3 space-y-1">
+                {serviceLinks.map((item) => (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      onClick={closeMobileMenu}
+                      className="block py-2 px-3 text-sm text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors duration-150"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <Link
+            to="/contact-us"
+            onClick={closeMobileMenu}
+            className="block py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors duration-200"
+          >
+            Contact Us
+          </Link>
 
           {/* Mobile Login */}
           <div className="pt-3 border-t border-white/10 space-y-2">
@@ -268,10 +289,8 @@ const Header = () => {
               Log in
             </a>
           </div>
-
         </div>
       </div>
-
     </header>
   );
 };

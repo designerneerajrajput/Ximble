@@ -1,26 +1,30 @@
 import React from "react";
-import LogisticManagement from "./LogisticManagement";
-import WhoAreWe from "./WhoAreWe";
+import HeroSection from "./HeroSection";
+import TrustedPlatform from "./TrustedPlatform";
 import OurServices from "./OurServices";
+import HowItWorks from "./HowItWorks";
+import DigitalPlatform from "./DigitalPlatform";
+import IndustriesSection from "./IndustriesSection";
+import WhyChooseSection from "./WhyChooseSection";
+import InsightsSection from "./InsightsSection";
+import FAQSection from "./FAQSection";
+import FinalCTA from "./FinalCTA";
 import AssessmentSection from "../AssessmentSection";
-import RealSolutions from "./RealSolutions";
-import CraftedForYou from "./CraftedForYou";
-import OurPartners from "./OurPartners";
-import TeamExperts from "./TeamExperts";
-import BlogSection from "./BlogSection";
 
 const Body = () => {
   return (
     <>
-      <LogisticManagement />
-      <div className="bg-white h-30 pt-16"></div>
-      <WhoAreWe />
+      <HeroSection />
+      <div className="bg-white h-30 pt-16" />
+      <TrustedPlatform />
       <OurServices />
-      <RealSolutions />
-      <CraftedForYou />
-      <OurPartners />
-      <TeamExperts />
-      {/* <BlogSection /> */}
+      <HowItWorks />
+      <DigitalPlatform />
+      <IndustriesSection />
+      <WhyChooseSection />
+      <InsightsSection />
+      <FAQSection />
+      <FinalCTA />
       <AssessmentSection />
     </>
   );

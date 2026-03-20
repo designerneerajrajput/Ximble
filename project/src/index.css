@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+body {
+  font-family: Roboto;
+}
+
+@keyframes scrollLogos {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-150%, 0, 0);
+  }
+}
+
+.animate-scrollLogos {
+  animation: scrollLogos 15s linear infinite;
+}
+
+/* Card flip animation styles */
+.flip-card-container {
+  perspective: 1000px;
+  width: 100%;
+  height: 100%; /* Ensure container takes full height of its parent */
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.flip-card-container:hover .flip-card,
+.flip-card-container.flipped .flip-card {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden; /* Safari */
+  backface-visibility: hidden;
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.flip-card-front {
+  background-color: white;
+}
+
+.flip-card-back {
+  background-color: #343434;
+  color: white;
+  transform: rotateY(180deg);
+  padding-top: 2.5rem;
+  padding-left: 1.5rem;
+}
