@@ -2,16 +2,16 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
-import AssessmentSection from "./AssessmentSection";
+import ScrollToTop from "./ScrollToTop";
 import { ToastContainer } from "react-toastify";
 
 const Layout = () => {
   return (
     <div>
       <ToastContainer autoClose={2000} />
+      <ScrollToTop />
       <Header />
       <Outlet />
-      {/* <AssessmentSection /> */}
       <Footer />
     </div>
   );
